@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TalkWithTazeem</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#7c3aed">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:#0f0529;color:white;display:flex;justify-content:center}
+.box{width:100%;max-width:500px;min-height:100vh;display:flex;flex-direction:column;background:linear-gradient(180deg,#1a0b3d,#0f0529)}
+.top{background:linear-gradient(90deg,#ff00cc,#7c3aed,#00e5ff);padding:16px;text-align:center}
+.logo{width:64px;height:64px;margin:auto;background:white;color:#7c3aed;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900}
+.top b{font-size:20px;display:block;margin-top:8px}.top small{font-size:12px}
+.welcome{margin:18px 16px 0;background:rgba(255,255,255,.12);padding:18px;border-radius:20px;text-align:center}
+#join{padding:18px;display:flex;flex-direction:column;gap:12px}
+input{padding:15px;border-radius:16px;border:none;font-size:16px;background:rgba(255,255,255,.12);color:white;width:100%}
+.btn{padding:15px;border:none;border-radius:16px;background:linear-gradient(90deg,#ff00cc,#7c3aed);color:white;font-weight:800;font-size:16px}
+.install{background:#ffeb3b;color:#000}
+#chat{display:none;flex-direction:column;flex:1}
+#msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:320px}
+.msg{background:rgba(255,255,255,.14);padding:11px 13px;border-radius:18px;max-width:85%}
+.msg b{color:#ffeb3b;font-size:13px;display:block}
+.me{background:linear-gradient(135deg,#7c3aed,#ff00cc);align-self:flex-end}
+.sys{align-self:center;background:#ffeb3b;color:#000;font-size:12px;font-weight:700;padding:6px 12px;border-radius:20px}
+.bottom{display:flex;gap:8px;padding:12px;background:rgba(0,0,0,.4)}
+.sendBtn{width:60px;border-radius:16px;background:#7c3aed;border:none;font-size:20px}
+</style>
+</head>
+<body>
+<div class="box">
+<div class="top"><div class="logo">T</div><b>TalkWithTazeem</b><small>Tazeem Apka Swagat Karta Hai 🙏</small></div>
+<div id="join">
+<div class="welcome"><h2>Welcome to TalkWithTazeem 🎉</h2><p style="color:#e9d5ff;font-size:13px;margin-top:6px">Naam daalo aur baat shuru karo 💬</p></div>
+<input id="nameInput" placeholder="✍️ Apna Naam Likho">
+<button class="btn" onclick="joinChat()">Chat Shuru Karo 🚀</button>
+<button class="btn install" id="installBtn" style="display:none" onclick="installApp()">📱 App Install Karo</button>
+<div style="text-align:center"><a href="#" onclick="reportIssue()" style="color:#fda4af;font-size:12px">⚠️ Kuch Issue Ho To Yahan Report Karo</a></div>
+</div>
+<div id="chat"><div id="msgs"></div>
+<div class="bottom"><input id="msgInput" placeholder="💬 Message likho..."><button class="sendBtn" onclick="sendMsg()">🚀</button></div></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyDoJW-ET42K6aBBGgreJxuHbuSRJSNJFco",authDomain:"mygupshup-1685d.firebaseapp.com",databaseURL:"https://mygupshup-1685d-default-rtdb.europe-west1.firebasedatabase.app",projectId:"mygupshup-1685d",storageBucket:"mygupshup-1685d.firebasestorage.app",messagingSenderId:"240966563027",appId:"1:240966563027:web:4aa8382d6048d24249d026"});
+var msgRef=firebase.database().ref("group-chat");var myName="";
+function joinChat(){myName=document.getElementById("nameInput").value.trim();if(!myName){alert("Naam daalo bhai 😅");return;}document.getElementById("join").style.display="none";document.getElementById("chat").style.display="flex";msgRef.push({name:"System",text:"🎉 "+myName+" TalkWithTazeem me aaya! 🙏"});}
+function sendMsg(){var i=document.getElementById("msgInput");var t=i.value.trim();if(!t)return;msgRef.push({name:myName,text:t});i.value="";}
+function reportIssue(){var x=prompt("Kya issue hai? Tazeem dekh lega 👇");if(x)msgRef.push({name:"System",text:"⚠️ REPORT: "+x});}
+msgRef.on("child_added",function(s){var m=s.val();var d=document.createElement("div");if(m.name==="System"){d.className="msg sys";d.innerText=m.text;}else{d.className="msg"+(m.name===myName?" me":"");d.innerHTML="<b></b><span></span>";d.querySelector("b").innerText=m.name;d.querySelector("span").innerText=m.text;}document.getElementById("msgs").appendChild(d);});
+let deferred;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;document.getElementById("installBtn").style.display="block";});
+function installApp(){if(deferred)deferred.prompt();}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
