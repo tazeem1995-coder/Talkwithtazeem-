@@ -15,7 +15,7 @@ input,textarea{width:100%;padding:14px;border:1px solid #dfe5ea;border-radius:12
 .btn{width:100%;padding:14px;margin-top:12px;border:none;border-radius:12px;background:#229ED9;color:#fff;font-weight:700;font-size:16px}
 #reportBox{display:none;margin-top:16px;text-align:left;background:#fff5f5;border:1px solid #ffcdd2;padding:14px;border-radius:12px}
 #home{flex:1;overflow:auto;display:none}
-.chatItem{display:flex;gap:12px;padding:14px;border-bottom:1px solid #eee;align-items:center}
+.chatItem{display:flex;gap:12px;padding:14px;border-bottom:1px solid #eee;align-items:center;cursor:pointer}
 .chatItem .avatar{background:#229ED9;color:#fff}
 #chat{display:none;flex-direction:column;flex:1;background:#e6ebee;min-height:0}
 #msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
@@ -35,7 +35,7 @@ input,textarea{width:100%;padding:14px;border:1px solid #dfe5ea;border-radius:12
 .rec{background:#e53935!important;color:#fff!important}
 </style></head><body>
 <div class="box">
-<div class="top"><button class="back" id="backBtn">←</button><div class="avatar">T</div><div><b id="title">TalkWithTazeem</b><small id="subtitle">Tazeem welcomes you</small></div></div>
+<div class="top"><button class="back" id="backBtn">←</button><div class="avatar" id="topAvatar">T</div><div><b id="title">TalkWithTazeem</b><small id="subtitle">Tazeem welcomes you</small></div></div>
 
 <div id="join">
 <div class="avatar" style="width:84px;height:84px;font-size:40px;margin:auto;background:#229ED9;color:#fff">T</div>
@@ -51,8 +51,8 @@ input,textarea{width:100%;padding:14px;border:1px solid #dfe5ea;border-radius:12
 </div>
 
 <div id="home">
-<div class="chatItem" id="groupItem"><div class="avatar">T</div><div><b>TalkWithTazeem Group</b><div style="color:#707579;font-size:13px" id="onlineText">Tap to open chat</div></div></div>
-<div style="padding:14px 14px 6px;color:#707579;font-size:13px;font-weight:700">ONLINE</div>
+<div class="chatItem" id="groupItem"><div class="avatar">T</div><div><b>TalkWithTazeem Group</b><div style="color:#707579;font-size:13px" id="onlineText">Tap to open group chat</div></div></div>
+<div style="padding:14px 14px 6px;color:#707579;font-size:13px;font-weight:700">PEOPLE - TAP FOR PRIVATE CHAT</div>
 <div id="userList"></div>
 </div>
 
@@ -64,91 +64,4 @@ input,textarea{width:100%;padding:14px;border:1px solid #dfe5ea;border-radius:12
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-<script>
-firebase.initializeApp({apiKey:"AIzaSyDoJW-ET42K6aBBGgreJxuHbuSRJSNJFco",authDomain:"mygupshup-1685d.firebaseapp.com",databaseURL:"https://mygupshup-1685d-default-rtdb.europe-west1.firebasedatabase.app",projectId:"mygupshup-1685d",storageBucket:"mygupshup-1685d.firebasestorage.app",messagingSenderId:"240966563027",appId:"1:240966563027:web:4aa8382d6048d24249d026"});
-var db=firebase.database();
-var msgRef=db.ref("group-chat");
-var myName="";var onlineCount=1;
-function el(id){return document.getElementById(id);}
-el("startBtn").onclick=function(){
- myName=el("nameInput").value.trim();
- if(!myName){alert("Pehle naam likho");return;}
- el("join").style.display="none";el("home").style.display="block";
- var p=db.ref("presence/"+myName);p.set(true);p.onDisconnect().remove();
- msgRef.push({name:"System",text:myName+" joined",time:Date.now()});
-};
-el("reportLink").onclick=function(e){e.preventDefault();el("reportBox").style.display="block";};
-el("closeReport").onclick=function(){el("reportBox").style.display="none";};
-el("sendReport").onclick=function(){
- var t=el("reportText").value.trim();if(!t){alert("Problem likho");return;}
- msgRef.push({name:"System",text:"Report: "+t,time:Date.now()});
- el("reportText").value="";el("reportBox").style.display="none";alert("Report bhej diya, Tazeem dekh lega");
-};
-el("groupItem").onclick=function(){
- el("home").style.display="none";el("chat").style.display="flex";el("backBtn").style.display="block";
- el("title").innerText="TalkWithTazeem Group";el("subtitle").innerText=onlineCount+" online";
-};
-el("backBtn").onclick=function(){
- el("chat").style.display="none";el("home").style.display="block";el("backBtn").style.display="none";
- el("title").innerText="TalkWithTazeem";el("subtitle").innerText="Tazeem welcomes you";
-};
-db.ref("presence").on("value",function(s){
- var list=el("userList");list.innerHTML="";onlineCount=0;
- s.forEach(function(c){onlineCount++;
-  var d=document.createElement("div");d.className="chatItem";
-  d.innerHTML='<div class="avatar"></div><div><b></b><div style="color:#0fba6b;font-size:13px">online</div></div>';
-  d.querySelector(".avatar").innerText=c.key.charAt(0).toUpperCase();
-  d.querySelector("b").innerText=c.key;list.appendChild(d);});
- el("onlineText").innerText=onlineCount+" members online";
-});
-function fmt(t){if(!t)return"";var d=new Date(t);
- return d.toLocaleDateString("en-IN",{day:"numeric",month:"short"})+", "+d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});}
-function sendMsg(){
- var t=el("msgInput").value.trim();if(!t)return;
- msgRef.push({name:myName,text:t,type:"text",time:Date.now()});el("msgInput").value="";
-}
-el("sendBtn").onclick=sendMsg;
-el("msgInput").onkeydown=function(e){if(e.key==="Enter")sendMsg();};
-msgRef.limitToLast(100).on("child_added",function(s){
- var m=s.val();var d=document.createElement("div");
- if(m.name==="System"){d.className="msg sys";d.innerText=m.text;}
- else{
-  d.className="msg"+(m.name===myName?" me":"")+(m.type==="sticker"?" sticker":"");
-  var tick=m.name===myName?' <span class="tick">'+(onlineCount>1?"✓✓":"✓")+"</span>":"";
-  if(m.type==="audio"){d.innerHTML="<b></b><audio controls></audio><div class='meta'>"+fmt(m.time)+tick+"</div>";
-   d.querySelector("b").innerText=m.name;d.querySelector("audio").src=m.text;}
-  else if(m.type==="sticker"){d.innerHTML="<span></span><div class='meta'>"+fmt(m.time)+tick+"</div>";
-   d.querySelector("span").innerText=m.text;}
-  else{d.innerHTML="<b></b><span></span><div class='meta'>"+fmt(m.time)+tick+"</div>";
-   d.querySelector("b").innerText=m.name;d.querySelector("span").innerText=m.text;}
- }
- el("msgs").appendChild(d);el("msgs").scrollTop=el("msgs").scrollHeight;
-});
-var stickers=["😂","🔥","❤️","😎","🎉","👍","🙏","😍","🤣","👏","💯","🥳","😢","😡","🤔"];
-stickers.forEach(function(st){
- var e=document.createElement("span");e.innerText=st;
- e.onclick=function(){msgRef.push({name:myName,text:st,type:"sticker",time:Date.now()});el("stickers").style.display="none";};
- el("stickers").appendChild(e);
-});
-el("stickerBtn").onclick=function(){
- el("stickers").style.display=el("stickers").style.display==="grid"?"none":"grid";};
-var recorder=null,chunks=[],recording=false;
-el("micBtn").onclick=function(){
- var btn=el("micBtn");
- if(recording){recorder.stop();recording=false;btn.className="iconBtn plain";btn.innerText="🎤";return;}
- navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
-  recorder=new MediaRecorder(stream);chunks=[];
-  recorder.ondataavailable=function(e){chunks.push(e.data);};
-  recorder.onstop=function(){
-   var blob=new Blob(chunks,{type:"audio/webm"});var r=new FileReader();
-   r.onload=function(){msgRef.push({name:myName,text:r.result,type:"audio",time:Date.now()});};
-   r.readAsDataURL(blob);stream.getTracks().forEach(function(t){t.stop();});};
-  recorder.start();recording=true;btn.className="iconBtn rec";btn.innerText="■";
- }).catch(function(){alert("Microphone permission allow karo");});
-};
-var deferred=null;
-window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;el("installBtn").style.display="block";});
-el("installBtn").onclick=function(){if(deferred)deferred.prompt();};
-if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}
-</script></body></html>
+<script src="
